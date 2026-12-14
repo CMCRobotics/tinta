@@ -4,6 +4,8 @@
 #
 # Usage: sh source/tests/run_snapshots.sh
 # Interpreters default to: lua5.1 luajit lua5.4. Override with LUA_INTERPRETERS.
+# A story can have its own scripted input in tests/<story>.input; otherwise it
+# gets ten choices of "1".
 
 set -u
 
@@ -28,7 +30,9 @@ for interp in $interpreters; do
     for story in tests/*.lua; do
         name=$(basename "$story" .lua)
         expected="tests/snapshots/$name.txt"
-        "$interp" run.lua "$story" < "$input" > "$actual" 2>&1
+        story_input="tests/$name.input"
+        [ -f "$story_input" ] || story_input="$input"
+        "$interp" run.lua "$story" < "$story_input" > "$actual" 2>&1
         rc=$?
         if [ "$rc" -ne 0 ]; then
             echo "FAIL $interp $name: exit status $rc"
