@@ -1,4 +1,4 @@
-name: converter-windows
+name: converter
 
 on:
   push:
@@ -32,3 +32,16 @@ jobs:
           if ($text -notmatch '"1\.0f"') { throw "whole-number float was not converted" }
           if ($text -match '[\[,]1\.0[,\]]') { throw "a bare 1.0 is still present" }
           if ($text -notmatch '"\^text,2\.0,end"|"text,2\.0,end"') { throw "story text was changed" }
+
+  bash:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Convert sample with json_to_lua.sh
+        shell: bash
+        run: |
+          bash json_to_lua.sh tests/converter/sample.json out.lua
+          cat out.lua
+          grep -q '"1\.0f"' out.lua || { echo "whole-number float was not converted"; exit 1; }
+          if grep -Eq '[][,]1\.0[,]' out.lua; then echo "a bare 1.0 is still present"; exit 1; fi
+          grep -q '"\^text,2\.0,end"' out.lua || { echo "story text was changed"; exit 1; }
