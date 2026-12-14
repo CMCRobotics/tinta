@@ -631,6 +631,8 @@ function Story:PerformLogicAndFlowControl(contentObj)
                 end
 
                 self.state:PopFromOutputStream(outputCountConsumed)
+                -- fragments were collected from the end of the stream, so restore order
+                contentStackForTag = lume.reverse(contentStackForTag)
                 local sb = {}
                 for _,strVal in ipairs(contentStackForTag) do
                     table.insert(sb, strVal.value)
