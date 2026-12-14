@@ -5,17 +5,26 @@ on:
   pull_request:
 
 jobs:
-  powershell-converter:
+  pwsh:
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shell: [pwsh, powershell]
     steps:
       - uses: actions/checkout@v4
+      - name: Convert sample with json_to_lua.ps1 (PowerShell 7)
+        shell: pwsh
+        run: |
+          .\json_to_lua.ps1 tests\converter\sample.json out.lua
+          $text = Get-Content out.lua -Raw
+          Write-Host $text
+          if ($text -notmatch '"1\.0f"') { throw "whole-number float was not converted" }
+          if ($text -match '[\[,]1\.0[,\]]') { throw "a bare 1.0 is still present" }
+          if ($text -notmatch '"\^text,2\.0,end"|"text,2\.0,end"') { throw "story text was changed" }
 
-      - name: Convert sample with json_to_lua.ps1
-        shell: ${{ matrix.shell }}
+  windows-powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Convert sample with json_to_lua.ps1 (Windows PowerShell 5.1)
+        shell: powershell
         run: |
           .\json_to_lua.ps1 tests\converter\sample.json out.lua
           $text = Get-Content out.lua -Raw
