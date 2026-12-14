@@ -45,3 +45,7 @@ jobs:
           grep -q '"1\.0f"' out.lua || { echo "whole-number float was not converted"; exit 1; }
           if grep -Eq '[][,]1\.0[,]' out.lua; then echo "a bare 1.0 is still present"; exit 1; fi
           grep -q '"\^text,2\.0,end"' out.lua || { echo "story text was changed"; exit 1; }
+          sudo apt-get update && sudo apt-get install -y lua5.1 lua5.4 luajit
+          for interp in lua5.1 luajit lua5.4; do
+            $interp -e 'assert(type(dofile("out.lua")) == "table", "out.lua did not load as a table")' && echo "$interp loads out.lua"
+          done
